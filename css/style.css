@@ -54,7 +54,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* চওড়া পর্দায় sidebar জায়গায় থেমে থাকে, শুধু ডান দিকের অংশ scroll হয়।
    ছোট পর্দায় sidebar উপরে চলে যায় (flex-wrap), তখন এটা লাগে না। */
 @media (min-width: 800px) {
-  .sidebar { position: sticky; top: 0; align-self: flex-start; height: 100vh; overflow-y: auto; }
+  .sidebar {
+    position: sticky; top: 0; align-self: flex-start; height: 100vh; overflow-y: auto;
+    scrollbar-width: none;   /* scrollbar দেখায় না, তবু mouse wheel-এ scroll হয় */
+  }
+  .sidebar::-webkit-scrollbar { display: none; }
+}
+/* কম উচ্চতার পর্দায় (যেমন ছোট ল্যাপটপ) sidebar একটু ঘন, যাতে scroll-ই না লাগে */
+@media (min-width: 800px) and (max-height: 720px) {
+  .sidebar { padding: 16px; gap: 12px; }
+  .sidebar .nav a { min-height: 38px; }
+  .sidebar .me { padding: 10px 12px; }
 }
 .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; text-decoration: none; color: #F5F3EC; }
 .brand span { font-family: var(--display); font-size: 22px; font-weight: 700; }
