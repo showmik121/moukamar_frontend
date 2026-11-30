@@ -51,6 +51,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: var(--side); color: #F5F3EC;
   padding: 28px 16px; display: flex; flex-direction: column; gap: 28px;
 }
+/* চওড়া পর্দায় sidebar জায়গায় থেমে থাকে, শুধু ডান দিকের অংশ scroll হয়।
+   ছোট পর্দায় sidebar উপরে চলে যায় (flex-wrap), তখন এটা লাগে না। */
+@media (min-width: 800px) {
+  .sidebar { position: sticky; top: 0; align-self: flex-start; height: 100vh; overflow-y: auto; }
+}
 .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; text-decoration: none; color: #F5F3EC; }
 .brand span { font-family: var(--display); font-size: 22px; font-weight: 700; }
 .nav { display: flex; flex-direction: column; gap: 4px; }
