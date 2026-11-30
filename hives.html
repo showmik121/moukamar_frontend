@@ -60,8 +60,12 @@
 <dialog id="addDialog" aria-labelledby="addTitle">
   <form method="dialog" id="addForm" novalidate>
     <h2 id="addTitle">নতুন বাক্স যোগ করুন</h2>
-    <label class="field">বাক্সের code
-      <input name="code" required placeholder="যেমন MK-040">
+    <label class="field">বাক্সের কোড
+      <div style="display:flex;gap:8px;align-items:center">
+        <input name="code" id="hiveCodeInput" required placeholder="যেমন MK-011" style="flex:1">
+        <button type="button" class="btn" id="regenCodeBtn" title="নতুন কোড তৈরি করুন" style="min-height:42px;padding:0 12px;font-size:13px;white-space:nowrap">🔄 অটো কোড</button>
+      </div>
+      <span class="sub" style="font-size:12px;color:var(--muted-2)">স্বয়ংক্রিয়ভাবে পরবর্তী অনন্য কোড তৈরি করা হয়েছে (প্রয়োজনে পরিবর্তন করতে পারেন)</span>
     </label>
     <label class="field">খামার
       <select name="farm" id="farmSelect"></select>
@@ -147,6 +151,12 @@
     fillFloraSelect();
     renderTabs();
     render();
+
+    // URL parameter: ?add=1 বা ?new=1 থাকলে সরাসরি নতুন বাক্স ডায়ালগ খোলা
+    const p = new URLSearchParams(location.search);
+    if (p.get('add') === '1' || p.get('action') === 'add-box' || p.get('new') === '1') {
+      setTimeout(openAddDialog, 150);
+    }
   });
 
   function fillFarmSelect() {
@@ -221,7 +231,32 @@
   // ---- নতুন বাক্স — POST /api/hives/ ----
   const dlg = document.getElementById('addDialog');
   const addErr = document.getElementById('addErr');
-  document.getElementById('openAdd').addEventListener('click', () => {
+
+  async function generateNextCode() {
+    const codeInput = document.getElementById('hiveCodeInput') || document.querySelector('#addForm [name="code"]');
+    if (!codeInput) return;
+
+    // ১. ব্যাকএন্ডের next-code API থেকে পরবর্তী কোড পাওয়ার চেষ্টা
+    try {
+      const res = await API.get('hives/next-code/');
+      if (res && res.code) {
+        codeInput.value = res.code;
+        return res.code;
+      }
+    } catch (e) {}
+
+    // ২. ফলব্যাক: স্থানীয় তালিকার সর্বোচ্চ নম্বর + ১
+    const existingNums = (HIVES || []).map((h) => {
+      const m = (h.code || '').match(/\d+/);
+      return m ? parseInt(m[0], 10) : 0;
+    });
+    const maxNum = existingNums.length ? Math.max(...existingNums, 0) : 0;
+    const nextCode = 'MK-' + String(maxNum + 1).padStart(3, '0');
+    codeInput.value = nextCode;
+    return nextCode;
+  }
+
+  async function openAddDialog() {
     if (!FARMS.length) {
       toast('বাক্স যোগ করার আগে অন্তত একটি খামার থাকতে হবে। খামার তৈরির ফর্ম খোলা হচ্ছে...');
       document.getElementById('openFarm').click();
@@ -234,21 +269,14 @@
       document.getElementById('farmSelect').value = FARMS[0].id;
     }
 
-    // স্বয়ংক্রিয়ভাবে পরবর্তী বক্স কোড প্রস্তাব করা (যেমন MK-011)
-    const existingNums = HIVES.map((h) => {
-      const m = (h.code || '').match(/\d+/);
-      return m ? parseInt(m[0], 10) : 0;
-    });
-    const maxNum = existingNums.length ? Math.max(...existingNums, 0) : 0;
-    const nextCode = 'MK-' + String(maxNum + 1).padStart(3, '0');
-    const codeInput = document.querySelector('#addForm [name="code"]');
-    if (codeInput) {
-      codeInput.value = nextCode;
-    }
-
     addErr.textContent = '';
     dlg.showModal();
-  });
+    await generateNextCode();
+  }
+
+  document.getElementById('openAdd').addEventListener('click', openAddDialog);
+  const regenBtn = document.getElementById('regenCodeBtn');
+  if (regenBtn) regenBtn.addEventListener('click', generateNextCode);
   document.getElementById('cancelAdd').addEventListener('click', () => dlg.close());
   document.getElementById('addForm').addEventListener('submit', async (e) => {
     e.preventDefault();
