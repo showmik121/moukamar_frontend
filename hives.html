@@ -222,8 +222,30 @@
   const dlg = document.getElementById('addDialog');
   const addErr = document.getElementById('addErr');
   document.getElementById('openAdd').addEventListener('click', () => {
-    if (!FARMS.length) { toast('আগে একটা খামার যোগ করুন'); return; }
-    if (currentFarm) document.getElementById('farmSelect').value = currentFarm;
+    if (!FARMS.length) {
+      toast('বাক্স যোগ করার আগে অন্তত একটি খামার থাকতে হবে। খামার তৈরির ফর্ম খোলা হচ্ছে...');
+      document.getElementById('openFarm').click();
+      return;
+    }
+    fillFarmSelect();
+    if (currentFarm && FARMS.some(f => f.id === currentFarm)) {
+      document.getElementById('farmSelect').value = currentFarm;
+    } else if (FARMS.length) {
+      document.getElementById('farmSelect').value = FARMS[0].id;
+    }
+
+    // স্বয়ংক্রিয়ভাবে পরবর্তী বক্স কোড প্রস্তাব করা (যেমন MK-011)
+    const existingNums = HIVES.map((h) => {
+      const m = (h.code || '').match(/\d+/);
+      return m ? parseInt(m[0], 10) : 0;
+    });
+    const maxNum = existingNums.length ? Math.max(...existingNums, 0) : 0;
+    const nextCode = 'MK-' + String(maxNum + 1).padStart(3, '0');
+    const codeInput = document.querySelector('#addForm [name="code"]');
+    if (codeInput) {
+      codeInput.value = nextCode;
+    }
+
     addErr.textContent = '';
     dlg.showModal();
   });
@@ -235,6 +257,9 @@
     const code = String(f.get('code')).trim().toUpperCase();
     const frames = Number(f.get('frames'));
     const filled = Number(f.get('filled')) || 0;
+    const farmId = Number(f.get('farm')) || (FARMS[0] ? FARMS[0].id : 0);
+
+    if (!farmId) { addErr.textContent = 'খামার নির্বাচন করুন'; return; }
     if (!code) { addErr.textContent = 'বাক্সের code লিখুন'; return; }
     if (HIVES.some((h) => h.code === code)) { addErr.textContent = 'এই code-এর বাক্স আগে থেকেই আছে'; return; }
     if (!(frames >= 1 && frames <= 20)) { addErr.textContent = 'ফ্রেম সংখ্যা ১ থেকে ২০'; return; }
@@ -244,13 +269,15 @@
     btn.disabled = true;
     try {
       const hive = await API.post('hives/', {
-        code, farm: Number(f.get('farm')), species: f.get('species'),
+        code, farm: farmId, species: f.get('species') || 'Apis mellifera',
         frames, filled, state: f.get('state') || 'সবল', installed_on: isoDate()
       });
       // রানী থাকলে sp_new_queen দিয়ে চলতি রানী বসানো — নাহলে বাক্সটা "রানীহীন" দেখাবে
       if (f.get('hasQueen')) {
         await API.post(`hives/${encodeURIComponent(code)}/queens/`, {
           hive: hive.id, source: 'নিজের খামার', color_mark: '', installed_on: isoDate()
+        }).catch((err) => {
+          console.warn('রানী সংযুক্তি সতর্কতা:', err);
         });
       }
       await API.post(`hives/${encodeURIComponent(code)}/events/`, {

@@ -33,7 +33,10 @@
     <div class="dash-grid">
       <div class="dash-col">
         <section class="card" id="new">
-          <h2>নতুন পরিদর্শন</h2>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+            <h2 style="margin:0">নতুন পরিদর্শন</h2>
+            <a href="hives.html" class="btn primary" style="min-height:36px;padding:0 14px;font-size:13px">+ নতুন বাক্স যোগ করুন</a>
+          </div>
           <div class="row" style="gap:16px">
             <label class="field grow-1">বাক্স
               <select id="hive"></select>
@@ -190,7 +193,7 @@
     fillHiveSelect(fromUrl && fromUrl.id);
     if (!HIVES.length) {
       $('save').disabled = true;
-      $('err').textContent = 'আগে "খামার ও বাক্স" পাতা থেকে একটা বাক্স যোগ করুন';
+      $('err').innerHTML = 'আগে একটা বাক্স যোগ করতে হবে — <a href="hives.html" style="color:var(--ink);font-weight:700;text-decoration:underline">এখানে ক্লিক করে "খামার ও বাক্স" পাতা থেকে বাক্স যোগ করুন</a>';
     }
 
     const chips = $('chips');
