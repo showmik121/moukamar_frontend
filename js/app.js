@@ -15,6 +15,7 @@ const ICONS = {
   hives: '<path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>',
   diseases: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4M12 16h.01"/>',
   calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  bees: '<ellipse cx="12" cy="15" rx="4" ry="6"/><path d="M8.3 13h7.4M8.3 17h7.4"/><ellipse cx="7.5" cy="7" rx="3.5" ry="2.3" transform="rotate(-25 7.5 7)"/><ellipse cx="16.5" cy="7" rx="3.5" ry="2.3" transform="rotate(25 16.5 7)"/>',
   directory: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
   alerts: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
   admin: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>'
@@ -25,6 +26,7 @@ const NAV = [
   { id: 'map', label: 'খামার ম্যাপ', href: 'map.html' },
   { id: 'hives', label: 'খামার ও বাক্স', href: 'hives.html' },
   { id: 'diseases', label: 'রোগ ও লক্ষণ', href: 'diseases.html' },
+  { id: 'bees', label: 'মৌমাছি পরিচিতি', href: 'bees.html' },
   { id: 'calendar', label: 'ফুলের ক্যালেন্ডার', href: 'calendar.html' },
   { id: 'directory', label: 'খামারি তালিকা', href: 'directory.html' },
   { id: 'alerts', label: 'সতর্কতা', href: 'alerts.html', count: 'unread' },

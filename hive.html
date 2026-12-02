@@ -73,6 +73,9 @@
           <label class="field grow-1">মধুভরা ফ্রেম
             <input type="number" id="filledInput" min="0" max="20">
           </label>
+          <label class="field grow-1">তারিখ
+            <input type="date" id="inspDate">
+          </label>
         </div>
         <div class="q"><span>পাওয়া রোগ বা শত্রু (একাধিক বাছা যায়)</span>
           <div class="chips" id="diseaseChips"></div>
@@ -88,6 +91,9 @@
         <h2>মধু সংগ্রহ লিখুন</h2>
         <label class="field">পরিমাণ (কেজি)
           <input type="number" id="kg" min="0" step="0.1" placeholder="যেমন ১২.৫">
+        </label>
+        <label class="field">তারিখ
+          <input type="date" id="harvestDate">
         </label>
         <label class="field">ফুলের উৎস
           <select id="flora"></select>
@@ -132,8 +138,8 @@
       <select name="source"><option>নিজস্ব (split থেকে)</option><option>নিজস্ব (রানী কোষ থেকে)</option><option>কেনা</option><option>অন্য খামারির কাছ থেকে</option></select>
     </label>
     <label class="field">চিহ্নের রং
-      <select name="color"><option>নীল</option><option>সাদা</option><option>হলুদ</option><option>লাল</option><option>সবুজ</option></select>
-      <span class="hint">আন্তর্জাতিক নিয়মে বছরের শেষ অঙ্ক অনুযায়ী রং দেওয়া হয়</span>
+      <select name="color" id="queenColor"><option>নীল</option><option>সাদা</option><option>হলুদ</option><option>লাল</option><option>সবুজ</option></select>
+      <span class="hint" id="queenColorHint">আন্তর্জাতিক নিয়মে বছরের শেষ অঙ্ক অনুযায়ী রং দেওয়া হয়</span>
     </label>
     <div class="notice honey">নতুন রানী খাঁচায় রেখে ২–৩ দিন পর ছাড়ুন, যাতে কলোনি তাকে মেনে নেয়।</div>
     <div class="err" id="queenErr" role="alert"></div>
@@ -163,6 +169,10 @@
     delete: ['মোছা', 'red'], other: ['অন্যান্য', 'gray']
   };
   const QUEEN_COLOR = { 'নীল': ['#2F6FB0', '#FFF'], 'সাদা': ['#F4F1E8', '#1F1B16'], 'হলুদ': ['#F2B632', '#1F1B16'], 'লাল': ['#C0392B', '#FFF'], 'সবুজ': ['#2E8B57', '#FFF'] };
+  // আন্তর্জাতিক নিয়ম: বছরের শেষ অঙ্ক ১/৬ সাদা, ২/৭ হলুদ, ৩/৮ লাল, ৪/৯ সবুজ, ৫/০ নীল
+  // (বছর ÷ ৫-এর ভাগশেষ দিয়ে এই তালিকার ঘর — যেমন ২০২৬ → ১ → সাদা)
+  const YEAR_COLORS = ['নীল', 'সাদা', 'হলুদ', 'লাল', 'সবুজ'];
+  const yearColor = (year) => YEAR_COLORS[year % 5];
 
   let hive = null;     // HIVES-এর সারি (MK.map.hive)
   let farm = null;     // FARMS-এর সারি
@@ -289,18 +299,26 @@
       if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
     });
 
+    // তারিখ: শুরুতে আজ, আগের দিনও বাছা যায়, ভবিষ্যৎ নয় (procedure-ও এটা আটকায়)
+    ['inspDate', 'harvestDate'].forEach((id) => { $(id).value = isoDate(); $(id).max = isoDate(); });
+    const checkDate = (d) => !d ? 'তারিখ দিন' : d > isoDate() ? 'ভবিষ্যতের তারিখ দেওয়া যায় না' : '';
+
     $('saveInspect').addEventListener('click', async (e) => {
       const err = $('inspectErr');
       const filled = Number($('filledInput').value);
+      const date = $('inspDate').value;
       if (!Number.isInteger(filled) || filled < 0) { err.textContent = 'মধুভরা ফ্রেমের সংখ্যা ঠিকভাবে লিখুন'; return; }
-      // এক বাক্সে দিনে একটাই পরিদর্শন (UNIQUE hive + তারিখ) — backend-এর বার্তা ইংরেজিতে আসে
-      if (String(hive.lastInspection || '').slice(0, 10) === isoDate()) { err.textContent = 'এই বাক্সের আজকের পরিদর্শন আগেই লেখা হয়েছে'; return; }
+      if (checkDate(date)) { err.textContent = checkDate(date); return; }
+      // এক বাক্সে দিনে একটাই পরিদর্শন (UNIQUE hive + তারিখ) — ইতিহাসের পরিদর্শন দেখে আগেই বলা
+      const taken = String(hive.lastInspection || '').slice(0, 10) === date
+        || events.some((ev) => ev.kind === 'inspect' && String(ev.date).slice(0, 10) === date);
+      if (taken) { err.textContent = `${date === isoDate() ? 'আজকের' : MK.date(date) + '-এর'} পরিদর্শন এই বাক্সে আগেই লেখা হয়েছে`; return; }
       const q = pressed('queenSeg').dataset.v;
       const mood = pressed('moodSeg').textContent;
       const typed = $('inspNotes').value.trim();
       const notes = [mood !== 'শান্ত' ? 'মেজাজ: ' + mood : '', typed].filter(Boolean).join(' · ');
       const body = {
-        hive: hive.id, date: isoDate(), frames_filled: filled, state: pressed('stateSeg').textContent,
+        hive: hive.id, date, frames_filled: filled, state: pressed('stateSeg').textContent,
         queen_seen: q === 'yes', eggs_seen: q !== 'no', notes,
         disease_codes: [...chips.querySelectorAll('[aria-pressed="true"]')].map((b) => b.dataset.code)
       };
@@ -327,13 +345,15 @@
       const kg = Number($('kg').value);
       const moistRaw = $('moist').value.trim();
       const moist = moistRaw === '' ? null : Number(moistRaw);
+      const date = $('harvestDate').value;
       if (!(kg > 0)) { err.textContent = 'পরিমাণ ০-এর বেশি হতে হবে'; return; }
+      if (checkDate(date)) { err.textContent = checkDate(date); return; }
       if (moist !== null && !(moist >= 10 && moist <= 30)) { err.textContent = 'আর্দ্রতা ১০% থেকে ৩০%-এর মধ্যে হতে হবে'; return; }
       err.textContent = '';
       e.target.disabled = true;
       try {
         const floraId = $('flora').value;
-        await API.post('harvests/', { hive: hive.id, date: isoDate(), kg, moisture: moist, flora: floraId ? Number(floraId) : null });
+        await API.post('harvests/', { hive: hive.id, date, kg, moisture: moist, flora: floraId ? Number(floraId) : null });
         $('kg').value = '';
         $('moist').value = '';
         await refresh();
@@ -369,6 +389,10 @@
       if (e.target.id !== 'openQueen') return;
       $('queenTitle').textContent = hive.queen === 'নেই' ? 'নতুন রানী বসান' : 'রানী বদলান';
       $('queenErr').textContent = '';
+      // রানী আজ বসছে, তাই এ বছরের রং আগে থেকে বাছা (চাইলে বদলানো যায়)
+      const year = new Date().getFullYear();
+      $('queenColor').value = yearColor(year);
+      $('queenColorHint').textContent = `আন্তর্জাতিক নিয়মে বছরের শেষ অঙ্ক অনুযায়ী রং — এ বছর (${bn(String(year))}) ${yearColor(year)}`;
       queenDlg.showModal();
     });
     $('cancelQueen').addEventListener('click', () => queenDlg.close());
