@@ -8,47 +8,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <style>
-  .admin-header {
-    background: #1F1B16;
-    color: #F5F3EC;
-    padding: 16px 24px;
-    border-radius: var(--radius);
+  .user-tools {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
-  }
-  .admin-tag {
-    background: var(--honey);
-    color: var(--ink);
-    padding: 4px 10px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 700;
-  }
-  .admin-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 16px;
-  }
-  .admin-box {
-    background: #FFFFFF;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
+    align-items: center;
     gap: 10px;
-    transition: transform 0.15s, box-shadow 0.15s;
-  }
-  .admin-box:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
   }
   .admin-search {
-    width: 100%;
-    max-width: 360px;
+    width: 280px;
+    max-width: 100%;
     min-height: 42px;
     border-radius: 10px;
     border: 1px solid var(--line-strong);
@@ -73,69 +41,50 @@
   <aside class="sidebar" data-active="admin"></aside>
 
   <main class="main">
-    <div class="admin-header">
+    <header class="page-head">
       <div>
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
-          <span class="admin-tag">সুপার অ্যাডমিন</span>
-          <span class="sub" style="color:#B8AFA2" id="adminInfoLabel">সিস্টেম ব্যবস্থাপনা নিয়ন্ত্রণ কক্ষ</span>
+        <div class="sub" id="headSub">অ্যাডমিন</div>
+        <h1>অ্যাডমিন ড্যাশবোর্ড</h1>
+      </div>
+    </header>
+
+    <!-- সারাংশ -->
+    <section class="stats" id="adminStats" aria-label="সারাংশ"></section>
+
+    <!-- ব্যবহারকারীর তালিকা -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>নিবন্ধিত সকল ব্যবহারকারী</h2>
+          <span class="sub" id="userCountSub">লোড হচ্ছে...</span>
         </div>
-        <h1 style="font-family:var(--display);font-size:26px;color:#F5F3EC;margin:0">মৌখামার কেন্দ্রীয় ড্যাশবোর্ড</h1>
-      </div>
-      <div style="display:flex;gap:10px;align-items:center">
-        <a href="/admin/" class="btn primary">Django Admin ওপেন করুন ↗</a>
-        <button type="button" class="btn" onclick="handleLogout(event)" style="background:#3A1F1D;color:#FFA4A2;border-color:#5A2B28">লগ আউট</button>
-      </div>
-    </div>
-
-    <!-- Overall Statistics -->
-    <section class="stats" id="adminStats"></section>
-
-    <!-- Management Sections -->
-    <div class="row">
-      <!-- Users Table Card -->
-      <section class="card grow-3">
-        <div class="card-head">
-          <div>
-            <h2>নিবন্ধিত সকল ব্যবহারকারী</h2>
-            <span class="sub" id="userCountSub">লোড হচ্ছে...</span>
+        <div class="user-tools">
+          <div class="chips" id="roleChips" role="group" aria-label="ব্যবহারকারীর ধরন">
+            <button type="button" class="chip" aria-pressed="true" data-role="">সবাই</button>
+            <button type="button" class="chip" aria-pressed="false" data-role="farmer">খামারি</button>
+            <button type="button" class="chip" aria-pressed="false" data-role="cropper">কৃষক</button>
           </div>
           <input type="search" id="userSearch" class="admin-search" placeholder="নাম, ফোন বা জেলা দিয়ে খুঁজুন...">
         </div>
-        <div class="table-wrap">
-          <table style="min-width:620px">
-            <thead>
-              <tr>
-                <th>নাম ও ভূমিকা</th>
-                <th>ফোন নম্বর</th>
-                <th>জেলা ও উপজেলা</th>
-                <th>খামার / ফসল</th>
-                <th class="num">বাক্স</th>
-                <th style="text-align:center">অ্যাকশন</th>
-              </tr>
-            </thead>
-            <tbody id="userTableBody"></tbody>
-          </table>
-        </div>
-      </section>
+      </div>
+      <div class="table-wrap">
+        <table style="min-width:620px">
+          <thead>
+            <tr>
+              <th>নাম ও ভূমিকা</th>
+              <th>ফোন নম্বর</th>
+              <th>জেলা ও উপজেলা</th>
+              <th>খামার / ফসল</th>
+              <th class="num">বাক্স</th>
+              <th style="text-align:center">অ্যাকশন</th>
+            </tr>
+          </thead>
+          <tbody id="userTableBody"></tbody>
+        </table>
+      </div>
+    </section>
 
-      <!-- System Quick Controls -->
-      <section class="card grow-1">
-        <h2>সিস্টেম নিয়ন্ত্রণ</h2>
-        <div style="display:flex;flex-direction:column;gap:12px">
-          <div class="notice honey" id="dbStatus">
-            <b>ডাটাবেজ স্ট্যাটাস:</b> যাচাই হচ্ছে…
-          </div>
-          <div class="notice green" id="serverStatus">
-            <b>সার্ভার সংযোগ:</b> —
-          </div>
-          <hr style="border:0;border-top:1px solid var(--line-2);margin:4px 0">
-          <button class="btn block" id="refreshDataBtn" type="button">🔄 ডাটা রিফ্রেশ করুন</button>
-          <a class="btn dark block" href="map.html">🗺️ খামার ম্যাপ পরীক্ষা করুন</a>
-        </div>
-      </section>
-    </div>
-
-    <!-- Apiaries & Hives Summary -->
+    <!-- খামার আর সর্বশেষ খবর -->
     <div class="row">
       <section class="card grow-2">
         <div class="card-head">
@@ -143,7 +92,7 @@
           <a href="directory.html" style="font-size:14px;font-weight:600">সব দেখুন</a>
         </div>
         <div class="table-wrap">
-          <table style="min-width:540px">
+          <table style="min-width:460px">
             <thead>
               <tr>
                 <th>খামারের নাম</th>
@@ -187,22 +136,18 @@
   let allUsers = [];
   let sprays = [];
   let outbreaks = [];
+  let roleFilter = '';
 
   MK.start(['farmers'], async (me) => {
-    $('adminInfoLabel').textContent = `${me.name} · ${me.email || me.phone || 'অ্যাডমিন'} (আইডি: #${me.id})`;
-    document.querySelector('.admin-tag').textContent = me.is_superuser ? 'সুপার অ্যাডমিন' : 'অ্যাডমিন';
-    $('serverStatus').innerHTML = `<b>সার্ভার সংযোগ:</b> ${escapeHtml(location.origin)}`;
+    $('headSub').textContent = `স্বাগতম, ${me.name || 'অ্যাডমিন'}`;
 
     $('userSearch').addEventListener('input', (e) => renderUserTable(e.target.value));
-    $('refreshDataBtn').addEventListener('click', async () => {
-      toast('ডাটা রিফ্রেশ করা হচ্ছে...');
-      try {
-        await MK.load('farmers');
-        await loadAdminData();
-        toast('ডাটা হালনাগাদ হয়েছে');
-      } catch (e) {
-        MK.fail(e);
-      }
+    $('roleChips').addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      roleFilter = chip.dataset.role;
+      $('roleChips').querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      renderUserTable($('userSearch').value);
     });
 
     await loadAdminData();
@@ -222,7 +167,6 @@
     });
     sprays = sprayList;
     outbreaks = outbreakList;
-    $('dbStatus').innerHTML = '<b>ডাটাবেজ স্ট্যাটাস:</b> সচল (MySQL + Django REST)';
 
     renderStats();
     renderUserTable($('userSearch').value);
@@ -257,8 +201,9 @@
   function renderUserTable(query = '') {
     const q = query.trim().toLowerCase();
     const has = (v) => v && String(v).toLowerCase().includes(q);
-    const filtered = allUsers.filter((u) => !q || has(u.name) || has(u.phone) || has(u.email) ||
-      has(u.district) || has(u.upazila) || has(u.farm) || has(u.crop));
+    const filtered = allUsers.filter((u) => (!roleFilter || u.role === roleFilter) &&
+      (!q || has(u.name) || has(u.phone) || has(u.email) ||
+      has(u.district) || has(u.upazila) || has(u.farm) || has(u.crop)));
 
     $('userCountSub').textContent = `মোট ${bn(filtered.length)} জন ব্যবহারকারী প্রদর্শিত হচ্ছে`;
 
