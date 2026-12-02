@@ -1,6 +1,6 @@
-# মৌখামার — Frontend (Electron desktop app)
+# মৌখামার — Frontend (web app, desktop ভার্সনও আছে)
 
-মৌচাষ ব্যবস্থাপনা সিস্টেমের frontend — HTML/CSS/JavaScript, Electron-এর নিজের window-এ চলে। সব তথ্য আসে Django backend (MySQL) থেকে; কোনো sample data বা localStorage-এ রাখা হিসাব নেই।
+মৌচাষ ব্যবস্থাপনা সিস্টেমের frontend — HTML/CSS/JavaScript, যেকোনো ব্রাউজারে চলে। চাইলে Electron দিয়ে আলাদা window-তেও চালানো যায় (desktop ভার্সন)। সব তথ্য আসে Django backend (MySQL) থেকে; কোনো sample data বা localStorage-এ রাখা হিসাব নেই।
 
 ## চালানো
 
