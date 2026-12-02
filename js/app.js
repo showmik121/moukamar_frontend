@@ -137,9 +137,6 @@ function toast(message) {
   el._timer = setTimeout(() => el.classList.remove('show'), 2400);
 }
 
-// কিছু page পুরনো নাম showToast() ব্যবহার করে
-function showToast(message) { toast(message); }
-
 // একটা দলের মধ্যে একটাই বোতাম বাছাই করা যায় (হ্যাঁ/না ধরনের)
 function setupSegments() {
   document.querySelectorAll('.seg').forEach((group) => {
@@ -152,20 +149,6 @@ function setupSegments() {
   });
 }
 
-// data-toast="..." থাকা যেকোনো বোতাম চাপলে বার্তা দেখাবে (backend আসার আগ পর্যন্ত)
-// (পরে তৈরি হওয়া বোতামেও কাজ করে, কারণ পুরো document-এ একবার শোনা হয়)
-function setupDemoButtons() {
-  if (setupDemoButtons.done) return;
-  setupDemoButtons.done = true;
-  document.addEventListener('click', (e) => {
-    const el = e.target.closest('[data-toast]');
-    if (!el) return;
-    e.preventDefault();
-    toast(el.dataset.toast);
-  });
-}
-
 // script গুলো body-র শেষে আছে, তাই এখনই চালানো যায়
 renderSidebar();
 setupSegments();
-setupDemoButtons();

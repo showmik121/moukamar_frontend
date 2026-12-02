@@ -74,7 +74,7 @@ moukamar_frontend/
 ├── package.json               # npm start / npm run dist
 ├── build/icon.png             # app-এর icon
 ├── *.html                     # ১৫টা page
-├── css/style.css              # সব design (রং, layout)
+├── css/style.css              # মূল design, ২৩টা নম্বর দেওয়া অংশে (শুরুতে সূচি); এক পাতার নিজস্ব design সেই পাতার <style>-এ
 └── js/
     ├── bd-locations.js        # ৬৪ জেলা ও উপজেলার তালিকা (form-এর select)
     ├── data.js                # global তালিকাগুলোর ঘোষণা (FARMS, HIVES …) — ভরে store.js

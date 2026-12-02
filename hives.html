@@ -8,18 +8,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <style>
-  .farm-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-  .farm-tabs button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: #FFF; cursor: pointer; }
-  .farm-tabs button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #F5F3EC; font-weight: 600; }
   .mini-frames { display: inline-grid; grid-auto-flow: column; gap: 2px; vertical-align: middle; margin-right: 8px; }
   .mini-frames i { width: 6px; height: 16px; border-radius: 2px; background: var(--line-2); }
   .mini-frames i.full { background: var(--honey); }
   .late { color: var(--red); font-weight: 600; }
-  dialog { border: none; border-radius: 16px; padding: 24px; width: min(480px, 92vw); box-shadow: 0 24px 64px rgba(31, 27, 22, .28); }
-  dialog::backdrop { background: rgba(31, 27, 22, .45); }
-  dialog form { display: flex; flex-direction: column; gap: 12px; }
-  dialog h2 { margin: 0 0 4px; }
-  dialog .row { flex-wrap: nowrap; }
 </style>
 </head>
 <body>
@@ -38,7 +30,7 @@
       </div>
     </header>
 
-    <div class="farm-tabs" id="tabs" role="group" aria-label="খামার বাছুন"></div>
+    <div class="tabs" id="tabs" role="group" aria-label="খামার বাছুন"></div>
 
     <section class="stats" id="farmStats" aria-label="খামারের সারাংশ"></section>
 

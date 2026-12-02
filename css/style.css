@@ -1,4 +1,13 @@
-/* মৌখামার — মূল stylesheet */
+/* মৌখামার — সব পাতার মূল CSS | কোনো অংশ খুঁজতে Ctrl+F দিয়ে "== ৬." এর মতো নম্বর বা ".btn" এর মতো class লিখুন
+   ১. রং ও ফন্ট             ২. সাধারণ নিয়ম          ৩. পাতার কাঠামো ও সাইডবার   ৪. কার্ড ও সারি
+   ৫. সংখ্যার বাক্স          ৬. বোতাম                ৭. ছোট ট্যাগ (pill)          ৮. নোটিশ ও সতর্কতা
+   ৯. টেবিল                 ১০. ফর্ম ও বাছাই         ১১. ডায়ালগ                   ১২. বার্তা ও ভুল
+   ১৩. মধুর চার্ট            ১৪. বাক্সের ফ্রেম        ১৫. তথ্যের সারি              ১৬. ইতিহাস (timeline)
+   ১৭. ফুলের ক্যালেন্ডার     ১৮. খামারির কার্ড        ১৯. লগ ইন ও নিবন্ধন          ২০. ছোট পর্দা (মোবাইল)
+   ২১. ম্যাপ: কাঠামো ও খোঁজা  ২২. ম্যাপ: চিহ্ন ও নাম   ২৩. ম্যাপ: খামারের প্যানেল ও অবস্থানের ফর্ম
+   শুধু এক পাতার ছোটখাটো design সেই পাতার <style>-এ (যেমন diseases.html, bees.html) */
+
+/* == ১. রং ও ফন্ট (:root) == */
 :root {
   --ground: #F5F3EC;
   --surface: #FFFFFF;
@@ -28,6 +37,7 @@
   --display: 'Noto Serif Bengali', 'Hind Siliguri', 'Nirmala UI', serif;
 }
 
+/* == ২. সাধারণ নিয়ম (body, লিংক, শিরোনাম) == */
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
@@ -44,15 +54,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--honey); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---------- layout ---------- */
+/* == ৩. পাতার কাঠামো ও সাইডবার (.layout .sidebar .nav .me .main .page-head) == */
 .layout { display: flex; flex-wrap: wrap; min-height: 100vh; }
 .sidebar {
   flex: 1 1 232px; max-width: 100%;
   background: var(--side); color: #F5F3EC;
   padding: 28px 16px; display: flex; flex-direction: column; gap: 28px;
 }
-/* চওড়া পর্দায় sidebar জায়গায় থেমে থাকে, শুধু ডান দিকের অংশ scroll হয়।
-   ছোট পর্দায় sidebar উপরে চলে যায় (flex-wrap), তখন এটা লাগে না। */
+/* চওড়া পর্দায় sidebar জায়গায় থেমে থাকে, শুধু ডান দিকের অংশ scroll হয় */
 @media (min-width: 800px) {
   .sidebar {
     position: sticky; top: 0; align-self: flex-start; height: 100vh; overflow-y: auto;
@@ -90,7 +99,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sub { color: var(--muted); font-size: 14px; }
 .crumbs { color: var(--muted); font-size: 14px; }
 
-/* ---------- pieces ---------- */
+/* == ৪. কার্ড ও সারি (.card .row .grow-*) == */
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .card h2 { font-size: 18px; font-weight: 700; }
 .card-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
@@ -99,6 +108,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .grow-2 { flex: 2 1 300px; }
 .grow-1 { flex: 1 1 300px; }
 
+/* == ৫. সংখ্যার বাক্স (.stats .stat) == */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
 .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
 .stat .k { color: var(--muted); font-size: 14px; }
@@ -107,6 +117,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .v.honey { color: var(--honey-text); }
 .v.red { color: var(--red); }
 
+/* == ৬. বোতাম (.btn .primary .dark .ghost .sm .block .btns) == */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line-strong);
@@ -117,9 +128,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn.primary:hover { background: #E5A81F; }
 .btn.dark { background: var(--ink); border-color: var(--ink); color: #F5F3EC; font-weight: 700; }
 .btn.dark:hover { background: #000; color: #FFF; }
+.btn.ghost { background: transparent; border-color: var(--line); }
+.btn.ghost:hover { background: var(--surface); border-color: var(--line-strong); }
+.btn.sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
 .btn.block { width: 100%; }
 .btns { display: flex; flex-wrap: wrap; gap: 10px; }
 
+/* == ৭. ছোট ট্যাগ (.pill) == */
 .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .pill.green { background: var(--green-bg); color: var(--green); }
 .pill.honey { background: var(--honey-bg); color: var(--honey-ink); }
@@ -128,6 +143,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .pill.blue { background: var(--blue-bg); color: var(--blue); }
 .pill.lg { font-size: 14px; padding: 4px 12px; }
 
+/* == ৮. নোটিশ ও সতর্কতা (.notice .alert-item) == */
 .notice { padding: 12px 14px; border-radius: 12px; font-size: 14px; }
 .notice.honey { background: var(--honey-bg); color: #5E3800; }
 .notice.green { background: var(--green-bg); color: var(--green); font-weight: 600; }
@@ -141,6 +157,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .alert-item span { color: var(--muted); font-size: 14px; }
 .alert-item.unread { background: #FFF8E8; box-shadow: inset 0 0 0 1px #F0D9A6; }
 
+/* == ৯. টেবিল (table .table-wrap .link-row) == */
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; color: var(--muted); font-size: 13px; font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -149,6 +166,7 @@ td.num, th.num { text-align: right; }
 tr.link-row { cursor: pointer; }
 tr.link-row:hover td { background: var(--soft); }
 
+/* == ১০. ফর্ম ও বাছাই (.field .check .chips .seg .tabs .q) == */
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted-2); }
 .field input, .field select, .field textarea {
   min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: #FFFFFF; font-size: 15px; color: var(--ink);
@@ -171,17 +189,55 @@ tr.link-row:hover td { background: var(--soft); }
 }
 .seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #F5F3EC; font-weight: 600; }
 
-.empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
+/* গোল ট্যাব — সতর্কতার ধরন (alerts.html), খামার বাছাই (hives.html) */
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.tabs button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-strong); background: #FFF; cursor: pointer; }
+.tabs button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #F5F3EC; font-weight: 600; }
 
-/* toast */
+/* প্রশ্ন + তার উত্তরের বোতাম — পরিদর্শনের ফর্ম (hive.html, inspections.html) */
+.q { display: flex; flex-direction: column; gap: 6px; }
+.q > span { font-size: 14px; color: var(--muted-2); }
+
+/* == ১১. ডায়ালগ (dialog) — নতুন বাক্স, নতুন খামার, বাক্স সরানো, রানী বদল == */
+dialog { border: none; border-radius: 16px; padding: 24px; width: min(480px, 92vw); box-shadow: 0 24px 64px rgba(31, 27, 22, .28); }
+dialog::backdrop { background: rgba(31, 27, 22, .45); }
+dialog form { display: flex; flex-direction: column; gap: 12px; }
+dialog h2 { margin: 0 0 4px; }
+dialog .row { flex-wrap: nowrap; }
+
+/* == ১২. বার্তা ও ভুল (.toast .err .empty) == */
 .toast {
   position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px);
   background: var(--ink); color: #F5F3EC; padding: 12px 20px; border-radius: 12px; font-weight: 600;
-  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 2000;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* bar chart */
+.err {
+  display: none;
+  background: var(--red-bg);
+  color: var(--red-ink);
+  border: 1px solid #F1BFB6;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  margin: 4px 0;
+}
+.err:not(:empty) {
+  display: block;
+  animation: shake 0.25s ease-in-out;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
+
+/* == ১৩. মধুর চার্ট — ড্যাশবোর্ড (.bars .bar-labels) == */
 .bars { display: flex; align-items: flex-end; gap: 14px; height: 220px; border-bottom: 1px solid var(--line-strong); padding-top: 8px; }
 .bars .bar { flex: 1 1 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; }
 .bars .bar i { display: block; width: 100%; max-width: 56px; border-radius: 6px 6px 0 0; background: var(--honey); }
@@ -189,23 +245,23 @@ tr.link-row:hover td { background: var(--soft); }
 .bar-labels { display: flex; gap: 14px; }
 .bar-labels span { flex: 1 1 0; text-align: center; font-size: 13px; color: var(--muted); }
 
-/* hive frames */
+/* == ১৪. বাক্সের ফ্রেম (.frames) == */
 .frames { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
 .frames i { height: 44px; border-radius: 4px; background: var(--line-2); border: 1px dashed #CFC6B4; }
 .frames i.full { background: var(--honey); border-color: var(--honey); }
 
-/* facts strip */
+/* == ১৫. তথ্যের সারি (.facts) == */
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .facts div { background: #FFFFFF; padding: 14px 16px; }
 .facts span { display: block; color: var(--muted); font-size: 13px; }
 .facts b { font-size: 16px; }
 
-/* timeline */
+/* == ১৬. ইতিহাস — বাক্সের পাতা (.tl) == */
 .tl { display: flex; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line-2); flex-wrap: wrap; }
 .tl .d { flex: 0 0 120px; color: var(--muted); font-size: 14px; }
 .tl .t { flex: 1 1 280px; }
 
-/* calendar */
+/* == ১৭. ফুলের ক্যালেন্ডার (.cal .cell .legend) == */
 .cal { min-width: 760px; display: flex; flex-direction: column; gap: 6px; }
 .cal-row { display: grid; grid-template-columns: 170px repeat(12, minmax(0, 1fr)); gap: 4px; align-items: center; }
 .cal-head { font-size: 13px; color: var(--muted); text-align: center; }
@@ -220,7 +276,7 @@ tr.link-row:hover td { background: var(--soft); }
 .legend span { display: flex; align-items: center; gap: 6px; }
 .legend i { display: inline-block; width: 16px; height: 10px; border-radius: 3px; }
 
-/* farmer card */
+/* == ১৮. খামারির কার্ড (.farmer .avatar .cards) == */
 .farmer { background: #FFFFFF; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
 .farmer .top { display: flex; align-items: center; gap: 12px; }
 .avatar { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--honey-bg); color: var(--honey-ink); display: flex; align-items: center; justify-content: center; font-weight: 700; }
@@ -230,23 +286,7 @@ tr.link-row:hover td { background: var(--soft); }
 .farmer .meta { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; color: var(--muted-2); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
 
-/* disease */
-.lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
-.lib button { text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid var(--line); cursor: pointer; }
-.lib button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.lib .k { font-size: 13px; color: var(--muted); }
-.lib .risk-high { color: var(--red-ink); font-size: 13px; font-weight: 600; }
-.lib .risk-mid { color: var(--honey-ink); font-size: 13px; font-weight: 600; }
-.lib .risk-low { color: var(--green); font-size: 13px; font-weight: 600; }
-.match { display: flex; flex-direction: column; gap: 4px; }
-.match .line { display: flex; justify-content: space-between; }
-.meter { height: 8px; border-radius: 4px; background: var(--line-2); }
-.meter i { display: block; height: 8px; border-radius: 4px; background: #C77D0A; }
-.info-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-.info-cols ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); }
-.photo-ph { height: 140px; border-radius: 12px; background: var(--line-2); border: 1px dashed #CFC6B4; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; }
-
-/* login */
+/* == ১৯. লগ ইন ও নিবন্ধন (.login-wrap .login-art .hexes .login-form) == */
 .login-wrap { min-height: 100vh; display: flex; flex-wrap: wrap; }
 .login-art { flex: 1 1 420px; background: var(--side); color: #F5F3EC; padding: 56px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
 .login-art h1 { font-family: var(--display); font-size: 44px; line-height: 1.25; }
@@ -258,6 +298,7 @@ tr.link-row:hover td { background: var(--soft); }
 .login-form form { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 16px; }
 .login-form h2 { font-family: var(--display); font-size: 28px; }
 
+/* == ২০. ছোট পর্দা — মোবাইল (৭২০px পর্যন্ত) == */
 @media (max-width: 720px) {
   .main { padding: 24px 16px 48px; }
   .sidebar { padding: 20px 12px; gap: 16px; }
@@ -266,306 +307,7 @@ tr.link-row:hover td { background: var(--soft); }
   .login-art { padding: 32px 24px; }
 }
 
-/* ---------- Map & Drawer & Registration Styles ---------- */
-.map-wrap {
-  position: relative;
-  width: 100%;
-  height: 600px;
-  min-height: 480px;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  overflow: hidden;
-  background: #E8EFEA;
-}
-
-#map {
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-}
-
-.map-floating-bar {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  right: 14px;
-  z-index: 10;
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  align-items: center;
-  pointer-events: none;
-}
-.map-floating-bar > * {
-  pointer-events: auto;
-}
-
-.map-control-card {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(8px);
-  border: 1px solid var(--line);
-  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-  border-radius: 12px;
-  padding: 8px 12px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.map-stats-pill {
-  background: rgba(31, 27, 22, 0.92);
-  color: #F5F3EC;
-  border-radius: 999px;
-  padding: 6px 14px;
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* Custom Marker */
-.hive-marker {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  background: var(--honey);
-  color: var(--ink);
-  font-weight: 700;
-  font-size: 13px;
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(-45deg);
-  border: 2px solid #FFFFFF;
-  box-shadow: 0 3px 8px rgba(0,0,0,0.25);
-  cursor: pointer;
-  transition: transform 0.2s, background 0.2s;
-}
-.hive-marker > span {
-  transform: rotate(45deg);
-}
-.hive-marker:hover, .hive-marker.active {
-  background: #E5A81F;
-  transform: rotate(-45deg) scale(1.15);
-  z-index: 9999 !important;
-}
-.hive-marker.mobile {
-  background: #1F4E80;
-  color: #FFFFFF;
-}
-
-/* Leaflet Popup Styling */
-.leaflet-popup-content-wrapper {
-  border-radius: 14px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-  font-family: var(--font);
-  padding: 4px;
-}
-.leaflet-popup-content {
-  margin: 12px 14px;
-  line-height: 1.5;
-}
-.popup-box {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 190px;
-}
-.popup-box b { font-size: 16px; color: var(--ink); }
-.popup-box span { font-size: 13px; color: var(--muted); }
-.popup-box .pill { align-self: flex-start; }
-
-/* Slide-out Drawer for Profile & Dashboard */
-.drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(2px);
-  z-index: 1000;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.25s, visibility 0.25s;
-}
-.drawer-backdrop.open {
-  opacity: 1;
-  visibility: visible;
-}
-
-.profile-drawer {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  max-width: 480px;
-  background: var(--surface);
-  box-shadow: -4px 0 28px rgba(0,0,0,0.18);
-  z-index: 1001;
-  transform: translateX(100%);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.drawer-backdrop.open .profile-drawer {
-  transform: translateX(0);
-}
-
-.drawer-head {
-  padding: 20px 24px;
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--soft);
-}
-.drawer-head h2 {
-  font-size: 20px;
-  font-weight: 700;
-  margin: 0;
-}
-.drawer-close {
-  background: transparent;
-  border: none;
-  font-size: 22px;
-  cursor: pointer;
-  color: var(--muted);
-  border-radius: 50%;
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.drawer-close:hover {
-  background: var(--line-2);
-  color: var(--ink);
-}
-
-.drawer-body {
-  padding: 24px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  flex: 1;
-}
-
-.farmer-profile-banner {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  background: #FFFBF2;
-  border: 1px solid #F0D9A6;
-  border-radius: 14px;
-  padding: 18px;
-}
-.farmer-profile-banner .big-avatar {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: var(--honey);
-  color: var(--ink);
-  font-size: 24px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 3px 8px rgba(0,0,0,0.1);
-  flex-shrink: 0;
-}
-
-.farmer-quick-stats {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-.farmer-quick-stats .stat-item {
-  background: var(--soft);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 12px 14px;
-}
-.farmer-quick-stats .stat-item span {
-  font-size: 13px;
-  color: var(--muted);
-  display: block;
-}
-.farmer-quick-stats .stat-item b {
-  font-size: 20px;
-  color: var(--ink);
-}
-
-/* Modal for New Farmer Registration */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(3px);
-  z-index: 1050;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.2s, visibility 0.2s;
-}
-.modal-overlay.open {
-  opacity: 1;
-  visibility: visible;
-}
-
-.modal-dialog {
-  background: var(--surface);
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  box-shadow: 0 16px 40px rgba(0,0,0,0.22);
-  width: 100%;
-  max-width: 520px;
-  max-height: 90vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  transform: scale(0.96);
-  transition: transform 0.2s;
-}
-.modal-overlay.open .modal-dialog {
-  transform: scale(1);
-}
-
-.modal-head {
-  padding: 18px 22px;
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--soft);
-}
-.modal-head h3 { font-size: 19px; font-weight: 700; margin: 0; }
-.modal-body {
-  padding: 22px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.modal-foot {
-  padding: 16px 22px;
-  border-top: 1px solid var(--line);
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  background: var(--soft);
-}
-
-/* ---------- Map page (minimal, open-source: Leaflet + OpenStreetMap) ---------- */
-.btn.ghost { background: transparent; border-color: var(--line); font-weight: 600; }
-.btn.ghost:hover { background: var(--surface); border-color: var(--line-strong); }
-.btn.sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
-
+/* == ২১. ম্যাপ: কাঠামো, খোঁজা, ফিল্টার, বোতাম (map.html, Leaflet + OpenStreetMap) == */
 .mapx-main { gap: 14px; padding-bottom: 24px; }
 .mapx-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .mapx-head h1 { font-family: var(--display); font-size: 26px; font-weight: 700; }
@@ -573,12 +315,14 @@ tr.link-row:hover td { background: var(--soft); }
 
 .mapx-wrap {
   position: relative; flex: 1; min-height: 520px; height: calc(100vh - 140px);
-  border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #EEF0EC;
+  border-radius: 14px; overflow: hidden; border: 1px solid #14120F; background: #14120F;
 }
-.mapx-wrap #map { position: absolute; inset: 0; z-index: 1; font-family: var(--font); }
+.mapx-wrap #map { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; font-family: var(--font); }
+.mapx-wrap .leaflet-container { background: #14120F; }
 #map.picking, #map.picking .leaflet-interactive { cursor: crosshair; }
+.mapx-wrap [hidden], .modal-dialog [hidden] { display: none !important; }
 
-/* floating pieces share one look */
+/* ম্যাপের উপর ভাসমান সব অংশের একই চেহারা */
 .mapx-search, .mapx-results, .mapx-filters, .mapx-tools, .mapx-legend,
 .mapx-wrap .leaflet-bar, .mapx-wrap .leaflet-control-layers {
   background: #FFFFFF; border: 1px solid rgba(31,27,22,.08) !important;
@@ -611,7 +355,7 @@ tr.link-row:hover td { background: var(--soft); }
 .mapx-link { grid-column: 1 / -1; justify-self: start; border: 0; background: none; padding: 0; font-size: 13px; color: var(--muted); text-decoration: underline; cursor: pointer; }
 .mapx-link.light { color: #F5F3EC; }
 
-/* right-side tools sit under Leaflet's zoom/layers controls */
+/* ডান দিকের বোতামগুলো Leaflet-এর zoom/layers বোতামের নিচে */
 .mapx-wrap .leaflet-top.leaflet-right { top: 2px; right: 2px; }
 .mapx-wrap .leaflet-bar a { width: 36px; height: 36px; line-height: 36px; border-bottom-color: var(--line-2); color: var(--ink); }
 .mapx-wrap .leaflet-bar a:first-child { border-radius: 10px 10px 0 0; }
@@ -627,21 +371,31 @@ tr.link-row:hover td { background: var(--soft); }
 .mapx-legend span { display: flex; align-items: center; gap: 6px; }
 .mapx-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .lg-fixed { background: var(--honey); }
-.lg-mobile { background: var(--ink); }
+.lg-mobile { background: #2F7DE1; }
 .mapx-count { padding-left: 12px; border-left: 1px solid var(--line); font-weight: 600; color: var(--ink); }
 
 .mapx-pickbar { position: absolute; z-index: 600; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; align-items: center; padding: 9px 16px; border-radius: 999px; background: var(--ink); color: #F5F3EC; font-size: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
 .mapx-offline { position: absolute; inset: 0; z-index: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 24px; background: var(--ground); color: var(--muted); }
 .mapx-offline b { color: var(--ink); font-size: 17px; }
 
-/* markers */
+.mapx-wrap .leaflet-control-attribution { font-size: 10px; background: rgba(20,18,15,.6); color: #cfc8bb; }
+.mapx-wrap .leaflet-control-attribution a { color: #F2C35A; }
+.mapx-wrap .leaflet-control-scale { margin-bottom: 4px !important; }
+.mapx-wrap .leaflet-control-scale-line { background: rgba(255,255,255,.75); }
+
+@media (max-width: 720px) {
+  .mapx-wrap { height: 70vh; }
+  .mapx-legend .mapx-count { display: none; }
+}
+
+/* == ২২. ম্যাপ: খামারের চিহ্ন, গুচ্ছ আর জেলা/উপজেলার নাম (.mapx-pin .mapx-cluster .mapx-place) == */
 .mapx-pin-wrap { background: none; border: 0; }
 .mapx-pin {
   display: grid; place-items: center; border-radius: 50%; background: var(--honey); color: var(--ink);
-  font-size: 11px; font-weight: 700; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25);
+  font-size: 11px; font-weight: 700; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25), 0 2px 6px rgba(0,0,0,.45);
   transition: transform .15s;
 }
-.mapx-pin.mobile { background: var(--ink); color: #fff; }
+.mapx-pin.mobile { background: #2F7DE1; color: #fff; }
 .mapx-pin:hover, .mapx-pin.active { transform: scale(1.18); }
 .mapx-pin.active { box-shadow: 0 0 0 4px rgba(242,182,50,.45), 0 1px 4px rgba(0,0,0,.25); }
 .mapx-cluster { background: none; }
@@ -650,12 +404,72 @@ tr.link-row:hover td { background: var(--soft); }
   background: rgba(255,255,255,.95); color: var(--ink); font-weight: 700; font-size: 13px;
   border: 2px solid var(--honey); box-shadow: 0 1px 5px rgba(0,0,0,.18);
 }
+#map.sat .mapx-cluster span { background: rgba(20,18,15,.82); color: #fff; }
 .leaflet-tooltip.mapx-tip { font-family: var(--font); font-size: 12px; border: 0; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.15); padding: 6px 10px; }
-.mapx-wrap .leaflet-control-attribution { font-size: 10px; background: rgba(255,255,255,.75); }
-.mapx-wrap .leaflet-control-scale { margin-bottom: 4px !important; }
 
-/* side panel + modal (minimal) */
-.mapx-drawer { max-width: 400px; box-shadow: -8px 0 30px rgba(0,0,0,.12); }
+.mapx-place { pointer-events: none; }
+.mapx-place span {
+  position: absolute; transform: translate(-50%, -50%); white-space: nowrap;
+  font-family: var(--font); font-weight: 600; color: #1F1B16;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff;
+}
+.mapx-place.district span { font-size: 13px; letter-spacing: .2px; }
+.mapx-place.upazila span { font-size: 11px; font-weight: 500; opacity: .85; transform: translate(-50%, 10px); }
+#map.sat .mapx-place span { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.9); }
+
+/* == ২৩. ম্যাপ: খামারের পাশের প্যানেল (drawer) ও অবস্থানের ফর্ম (modal) == */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(2px);
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s, visibility 0.25s;
+}
+.drawer-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+}
+.profile-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface);
+  box-shadow: -8px 0 30px rgba(0,0,0,.12);
+  z-index: 1001;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.drawer-backdrop.open .profile-drawer {
+  transform: translateX(0);
+}
+.drawer-close {
+  background: transparent;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  color: var(--muted);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.drawer-close:hover {
+  background: var(--line-2);
+  color: var(--ink);
+}
+
+/* প্যানেল ও ফর্মের মাথা (শিরোনাম + বন্ধ বোতাম) আর প্যানেলের ভেতরের তথ্য */
 .mapx-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 18px 20px 10px; }
 .mapx-drawer-head h2 { font-size: 18px; font-weight: 700; margin: 0; }
 .mapx-drawer-body { padding: 4px 20px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
@@ -666,69 +480,65 @@ tr.link-row:hover td { background: var(--soft); }
 .mapx-kv span { display: block; font-size: 12px; color: var(--muted); }
 .mapx-kv b { font-size: 18px; }
 .mapx-sec { display: flex; flex-direction: column; gap: 6px; }
-.mapx-label { font-size: 12px; color: var(--muted); text-transform: none; }
+.mapx-label { font-size: 12px; color: var(--muted); }
 .mapx-flag { margin: 0; font-size: 14px; padding-left: 10px; border-left: 3px solid var(--green); }
 .mapx-flag.red { border-left-color: var(--red); color: var(--red-ink); }
 .mapx-flag a { color: inherit; }
 .mapx-muted { margin: 0; font-size: 12px; color: var(--muted); }
 .mapx-actions { display: flex; flex-direction: column; gap: 8px; }
 
-.mapx-modal { max-width: 560px; }
-.mapx-modal .modal-body { padding: 8px 20px 16px; }
-.mapx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+/* খামারের অবস্থান বসানোর ফর্ম (modal) */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(3px);
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0.2s;
+}
+.modal-overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+.modal-dialog {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.22);
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: scale(0.96);
+  transition: transform 0.2s;
+}
+.modal-overlay.open .modal-dialog {
+  transform: scale(1);
+}
+.modal-body {
+  padding: 8px 20px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.modal-dialog .field input, .modal-dialog .field select { width: 100%; min-width: 0; }
 .mapx-loc { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: 10px; }
 .mapx-loc b { display: block; font-size: 13px; }
 .mapx-loc span { font-size: 13px; color: var(--muted); }
-.mapx-foot { background: none; border-top: 1px solid var(--line-2); padding: 14px 20px; }
-
-@media (max-width: 720px) {
-  .mapx-wrap { height: 70vh; }
-  .mapx-grid { grid-template-columns: 1fr; }
-  .mapx-legend .mapx-count { display: none; }
-}
-.toast { z-index: 2000; }
-.mapx-wrap [hidden], .mapx-modal [hidden] { display: none !important; }
-.mapx-grid > * { min-width: 0; } .mapx-modal .field input, .mapx-modal .field select { width: 100%; min-width: 0; }
-
-/* ---------- satellite view + Bangladesh-only ---------- */
-.mapx-wrap { background: #14120F; border-color: #14120F; }
-.mapx-wrap .leaflet-container { background: #14120F; }
-.mapx-pin.mobile { background: #2F7DE1; color: #fff; }
-.lg-mobile { background: #2F7DE1 !important; }
-.mapx-pin { border-color: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25), 0 2px 6px rgba(0,0,0,.45); }
-.mapx-place { pointer-events: none; }
-.mapx-place span {
-  position: absolute; transform: translate(-50%, -50%); white-space: nowrap;
-  font-family: var(--font); font-weight: 600; color: #1F1B16;
-  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff;
-}
-.mapx-place.district span { font-size: 13px; letter-spacing: .2px; }
-.mapx-place.upazila span { font-size: 11px; font-weight: 500; opacity: .85; transform: translate(-50%, 10px); }
-#map.sat .mapx-place span { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.9); }
-#map.sat .mapx-cluster span { background: rgba(20,18,15,.82); color: #fff; }
-.mapx-wrap .leaflet-control-attribution { background: rgba(20,18,15,.6); color: #cfc8bb; }
-.mapx-wrap .leaflet-control-attribution a { color: #F2C35A; }
-.mapx-wrap .leaflet-control-scale-line { background: rgba(255,255,255,.75); }
-
-/* ---------- Error Message Styles ---------- */
-.err {
-  display: none;
-  background: var(--red-bg);
-  color: var(--red-ink);
-  border: 1px solid #F1BFB6;
-  padding: 10px 14px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
-  margin: 4px 0;
-}
-.err:not(:empty) {
-  display: block;
-  animation: shake 0.25s ease-in-out;
-}
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-4px); }
-  75% { transform: translateX(4px); }
+.modal-foot {
+  padding: 14px 20px;
+  border-top: 1px solid var(--line-2);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  background: none;
 }

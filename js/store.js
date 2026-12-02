@@ -43,14 +43,6 @@ function isoDate(d = new Date()) {
   const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
-function greeting(d = new Date()) {
-  const h = d.getHours();
-  if (h < 5) return 'শুভ রাত্রি';
-  if (h < 12) return 'শুভ সকাল';
-  if (h < 16) return 'শুভ দুপুর';
-  if (h < 19) return 'শুভ বিকেল';
-  return 'শুভ সন্ধ্যা';
-}
 
 // ---- Django API ----
 // সব endpoint-এর তালিকা backend-এর README-তে। পাতা আর API একই origin-এ,
