@@ -12,7 +12,6 @@ function bn(value) {
 const ICONS = {
   dashboard: '<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',
   map: '<path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4z"/><path d="M8 2v16M16 6v16"/>',
-  community: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>',
   hives: '<path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>',
   diseases: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4M12 16h.01"/>',
   calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
@@ -24,7 +23,6 @@ const ICONS = {
 const NAV = [
   { id: 'dashboard', label: 'ড্যাশবোর্ড', href: 'dashboard.html' },
   { id: 'map', label: 'খামার ম্যাপ', href: 'map.html' },
-  { id: 'community', label: 'কমিউনিটি ও সম্পদ', href: 'community.html' },
   { id: 'hives', label: 'খামার ও বাক্স', href: 'hives.html' },
   { id: 'diseases', label: 'রোগ ও লক্ষণ', href: 'diseases.html' },
   { id: 'calendar', label: 'ফুলের ক্যালেন্ডার', href: 'calendar.html' },
@@ -33,7 +31,24 @@ const NAV = [
   { id: 'admin', label: 'অ্যাডমিন ড্যাশবোর্ড', href: 'admin.html' }
 ];
 
-// ব্যবহারকারীর লেখা (নাম, পোস্ট, মন্তব্য) innerHTML-এ বসানোর আগে — নাহলে
+// কৃষকের কাজ একটাই — স্প্রে-র খবর দেওয়া। তাই তাঁর মেনুতে শুধু এটা।
+// (অন্য পাতা সরাসরি খুললেও MK.start তাঁকে এখানে ফেরত পাঠায় — js/store.js)
+const CROPPER_NAV = [
+  { id: 'alerts', label: 'কীটনাশক স্প্রে', href: 'alerts.html#spray' }
+];
+
+// অ্যাডমিনের নিজের খামার নেই, তাই খামারির নিজের পাতাগুলো (ড্যাশবোর্ড,
+// খামার ও বাক্স, ফুলের ক্যালেন্ডার) তাঁর মেনুতে নেই — শুধু সবার তথ্য
+// দেখার পাতাগুলো। (MK.start এগুলোর বাইরে গেলে admin.html-এ ফেরত পাঠায়)
+const ADMIN_NAV = [
+  { id: 'admin', label: 'অ্যাডমিন ড্যাশবোর্ড', href: 'admin.html' },
+  { id: 'map', label: 'খামার ম্যাপ', href: 'map.html' },
+  { id: 'directory', label: 'খামারি তালিকা', href: 'directory.html' },
+  { id: 'diseases', label: 'রোগ ও লক্ষণ', href: 'diseases.html' },
+  { id: 'alerts', label: 'সতর্কতা ও স্প্রে', href: 'alerts.html' }
+];
+
+// ব্যবহারকারীর লেখা (নাম, খামার, নোট) innerHTML-এ বসানোর আগে — নাহলে
 // কেউ নামে <script> বা <img onerror> লিখে অন্যের পর্দায় কোড চালাতে পারে (XSS)
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) =>
@@ -66,10 +81,12 @@ function renderSidebar() {
   const currentUser = (typeof Session !== 'undefined' && Session.get()) ? Session.get() : null;
   const isAdmin = currentUser && (currentUser.role === 'admin' || currentUser.is_staff || currentUser.is_superuser);
 
-  const filteredNav = NAV.filter(n => {
-    if (n.id === 'admin') return isAdmin;
-    return true;
-  });
+  const isCropper = !!currentUser && !isAdmin && currentUser.role === 'cropper';
+
+  let filteredNav = NAV.filter(n => n.id !== 'admin');
+  if (isAdmin) filteredNav = ADMIN_NAV;
+  else if (isCropper) filteredNav = CROPPER_NAV;
+  const home = isAdmin ? 'admin.html' : (isCropper ? 'alerts.html#spray' : 'dashboard.html');
 
   const unread = (typeof MK !== 'undefined' && MK.unread) || 0;
   const links = filteredNav.map((n) => {
@@ -89,7 +106,7 @@ function renderSidebar() {
   const userLoc = escapeHtml(currentUser && currentUser.district ? ` · ${currentUser.district}` : (currentUser && currentUser.email ? ` · ${currentUser.email}` : ''));
 
   side.innerHTML = `
-    <a class="brand" href="${isAdmin ? 'admin.html' : 'dashboard.html'}">${LOGO}<span>মৌখামার</span></a>
+    <a class="brand" href="${home}">${LOGO}<span>মৌখামার</span></a>
     <nav class="nav" aria-label="প্রধান মেনু">${links}</nav>
     <div class="me">
       <b>${userName}</b>

@@ -156,9 +156,11 @@
   const code = (new URLSearchParams(location.search).get('code') || '').trim();
   const enc = encodeURIComponent(code);
   const STATE_PILL = { 'সবল': 'green', 'দুর্বল': 'honey', 'রানীহীন': 'red' };
+  // অচেনা kind এলেও ভাঙে না — তখন 'অন্যান্য' দেখায়
   const EVENT_KIND = {
     inspect: ['পরিদর্শন', 'blue'], harvest: ['সংগ্রহ', 'honey'], queen: ['রানী', 'honey'],
-    move: ['স্থানান্তর', 'green'], disease: ['রোগ', 'red'], other: ['অন্যান্য', 'gray']
+    move: ['স্থানান্তর', 'green'], disease: ['রোগ', 'red'], edit: ['বদল', 'gray'],
+    delete: ['মোছা', 'red'], other: ['অন্যান্য', 'gray']
   };
   const QUEEN_COLOR = { 'নীল': ['#2F6FB0', '#FFF'], 'সাদা': ['#F4F1E8', '#1F1B16'], 'হলুদ': ['#F2B632', '#1F1B16'], 'লাল': ['#C0392B', '#FFF'], 'সবুজ': ['#2E8B57', '#FFF'] };
 

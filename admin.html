@@ -82,7 +82,6 @@
         <h1 style="font-family:var(--display);font-size:26px;color:#F5F3EC;margin:0">মৌখামার কেন্দ্রীয় ড্যাশবোর্ড</h1>
       </div>
       <div style="display:flex;gap:10px;align-items:center">
-        <a href="dashboard.html" class="btn" style="background:#2B2620;color:#F5F3EC;border-color:#3E372E">ইউজার মোডে যান</a>
         <a href="/admin/" class="btn primary">Django Admin ওপেন করুন ↗</a>
         <button type="button" class="btn" onclick="handleLogout(event)" style="background:#3A1F1D;color:#FFA4A2;border-color:#5A2B28">লগ আউট</button>
       </div>
@@ -132,7 +131,6 @@
           <hr style="border:0;border-top:1px solid var(--line-2);margin:4px 0">
           <button class="btn block" id="refreshDataBtn" type="button">🔄 ডাটা রিফ্রেশ করুন</button>
           <a class="btn dark block" href="map.html">🗺️ খামার ম্যাপ পরীক্ষা করুন</a>
-          <a class="btn block" href="community.html">💬 কমিউনিটি পোস্ট মনিটর</a>
         </div>
       </section>
     </div>
@@ -189,7 +187,6 @@
   let allUsers = [];
   let sprays = [];
   let outbreaks = [];
-  let postCount = 0;
 
   MK.start(['farmers'], async (me) => {
     $('adminInfoLabel').textContent = `${me.name} · ${me.email || me.phone || 'অ্যাডমিন'} (আইডি: #${me.id})`;
@@ -212,11 +209,10 @@
   }, { admin: true });
 
   async function loadAdminData() {
-    const [users, sprayList, outbreakList, posts] = await Promise.all([
+    const [users, sprayList, outbreakList] = await Promise.all([
       API.get('auth/users/'),
       API.get('spray-alerts/'),
-      API.get('outbreaks/'),
-      API.get('community/posts/')
+      API.get('outbreaks/')
     ]);
     // খামারির বাক্সের সংখ্যা v_farmer_directory ভিউ থেকে (FARMERS) — id একই user id
     const byId = new Map(FARMERS.map((f) => [f.id, f]));
@@ -226,7 +222,6 @@
     });
     sprays = sprayList;
     outbreaks = outbreakList;
-    postCount = posts.length;
     $('dbStatus').innerHTML = '<b>ডাটাবেজ স্ট্যাটাস:</b> সচল (MySQL + Django REST)';
 
     renderStats();
@@ -247,8 +242,7 @@
       { k: 'মোট মৌমাছির বাক্স', v: bn(totalHives), s: `${bn(FARMERS.length)} জন খামারির`, cls: 'honey' },
       { k: 'মোট মধু উৎপাদন', v: bn(Math.round(totalHoney)) + ' কেজি', s: 'সব খামারির সংগ্রহ মিলিয়ে', cls: 'honey' },
       { k: 'আওতাভুক্ত জেলা', v: bn(districts) + ' টি', s: 'ব্যবহারকারীদের জেলা' },
-      { k: 'স্প্রে নোটিশ', v: bn(sprays.length), s: `${bn(outbreaks.length)}টা রোগের খবর (৩০ দিন)`, cls: 'red' },
-      { k: 'কমিউনিটি পোস্ট', v: bn(postCount), s: 'জ্ঞান ও সম্পদ বিনিময়' }
+      { k: 'স্প্রে নোটিশ', v: bn(sprays.length), s: `${bn(outbreaks.length)}টা রোগের খবর (৩০ দিন)`, cls: 'red' }
     ];
 
     $('adminStats').innerHTML = stats.map((s) => `

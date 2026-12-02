@@ -125,6 +125,8 @@
 <script src="js/app.js"></script>
 <script>
   // রোগ, লক্ষণ আর রোগ↔লক্ষণ (M:N) সব ডাটাবেজ থেকে: /api/diseases/, /api/symptoms/
+  // লক্ষণ তার লেখা দিয়েই চেনা হয় — SYMPTOMS = {লেখা: লেখা}, রোগের symptoms = লেখার তালিকা।
+  // দুই রোগের একই লক্ষণ থাকলে লেখাটাও হুবহু এক, তাই মেলানো যায়।
   const RISK = { high: ['বেশি', 'red'], mid: ['মাঝারি', 'honey'], low: ['কম', 'green'] };
   const RISK_ORDER = { high: 0, mid: 1, low: 2 };
   const byId = (id) => DISEASES.find((d) => d.id === id);
@@ -141,7 +143,8 @@
     }
     const wanted = new URLSearchParams(location.search).get('d');
     selected = byId(wanted) ? wanted : sortedByRisk()[0].id;
-    ['s1', 's2', 's3'].forEach((s) => { if (SYMPTOMS[s]) picked.add(s); });
+    // শুরুতে সবচেয়ে ঝুঁকির রোগের প্রথম ৩টা লক্ষণ বাছা থাকে
+    (sortedByRisk()[0].symptoms || []).slice(0, 3).forEach((s) => { if (SYMPTOMS[s]) picked.add(s); });
     renderPopular(); renderCats(); renderList(); renderDetail(); renderSymptoms(); renderMatches(); renderOutbreaks();
   });
 
@@ -255,7 +258,7 @@
     const myHives = [...new Set(mine.map((i) => i.hive))];
     const area = OUTBREAKS.find((o) => o.disease === d.name);
     const similar = similarTo(d);
-    const symptomNames = (d.symptoms || []).map((s) => SYMPTOMS[s]).filter(Boolean);
+    const symptomNames = (d.symptoms || []).map((s) => SYMPTOMS[s] || s).filter(Boolean);
 
     document.getElementById('detail').innerHTML = `
       <div class="d-head">
@@ -291,8 +294,8 @@
       <div class="d-sec"><h3>প্রতিরোধ</h3>${li(d.prevent)}</div>
 
       <div class="d-two">
-        <div class="d-sec"><h3>আপনার বাক্সে</h3>
-          ${mine.length ? `<div class="mine">${mine.slice(0, 8).map((i) => `<a href="hive.html?code=${encodeURIComponent(i.hive)}">${escapeHtml(i.hive)} · ${MK.date(i.date)}</a>`).join('')}</div>`
+        <div class="d-sec"><h3>${MK.isAdmin(me) ? 'এলাকায়' : 'আপনার বাক্সে'}</h3>
+          ${MK.isAdmin(me) ? (area ? '' : '<p class="sub">গত ৩০ দিনে কোনো খামারে এই রোগ লেখা হয়নি।</p>') : mine.length ? `<div class="mine">${mine.slice(0, 8).map((i) => `<a href="hive.html?code=${encodeURIComponent(i.hive)}">${escapeHtml(i.hive)} · ${MK.date(i.date)}</a>`).join('')}</div>`
             : '<p class="sub">আপনার কোনো বাক্সের পরিদর্শনে এই রোগ লেখা হয়নি।</p>'}
           ${area ? `<p style="margin-top:8px" class="sub">এলাকায়: গত ৩০ দিনে ${escapeHtml(area.where)}-এ ${bn(Number(area.farms) || 0)}টা খামারে পাওয়া গেছে।</p>` : ''}
         </div>
@@ -324,7 +327,8 @@
 
   // ---------- লক্ষণ বেছে খোঁজা ----------
   // SQL-এ যা হতো: SELECT disease_id, COUNT(*) FROM disease_symptoms
-  //               WHERE symptom_id IN (...) GROUP BY disease_id ORDER BY COUNT(*) DESC
+  //               WHERE <লক্ষণ> IN (...) GROUP BY disease_id ORDER BY COUNT(*) DESC
+  // (বাছা লক্ষণ picked-এ রাখা হয় তার লেখা দিয়েই)
   function renderSymptoms() {
     document.getElementById('symptoms').innerHTML = Object.entries(SYMPTOMS).map(([id, name]) =>
       `<button type="button" class="chip" aria-pressed="${picked.has(id)}" data-sym="${escapeHtml(id)}">${escapeHtml(name)}</button>`).join('');

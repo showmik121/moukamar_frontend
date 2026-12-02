@@ -62,7 +62,8 @@
 <script src="js/store.js"></script>
 <script src="js/app.js"></script>
 <script>
-  // ফুল ও ফোটার মাস: /api/flora/ (flora + flora_blooms junction)। খামারের ফুল: /api/farms/
+  // ফুল ও ফোটার মাস: /api/flora/ (flora + flora_blooms junction)।
+  // খামারের ফুল: /api/farms/ — খামারে যে যে ফুলের মধু সংগ্রহ হয়েছে (মধু সংগ্রহের রেকর্ড থেকে)
   const esc = escapeHtml;
   const MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
   const SHORT = ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রি', 'মে', 'জুন', 'জুলা', 'আগ', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'];
@@ -122,15 +123,16 @@
       : `<div class="now-card"><div class="k">${MONTHS[month - 1]}-এ ফুল</div><b>তেমন কোনো ফুল নেই</b><div class="s">${dearth ? 'বর্ষা — বাক্সে খাবার দিন' : 'মৌসুমের মাঝের বিরতি'}</div></div>`);
     if (next) cards.push(`<div class="now-card"><div class="k">পরের মৌসুম · ~${bn(monthsUntil(next, month))} মাস পরে</div><b>${esc(next.name)}</b><div class="s">${esc(next.where)}</div></div>`);
 
-    // আপনার খামার — যে সক্রিয় খামারের ফুলের তালিকায় এই মাসের ফুল আছে
+    // আপনার খামার — যে সক্রিয় খামারে আগে এই মাসের ফুলের মধু সংগ্রহ হয়েছে
     if (FARMS.length) {
       const names = blooming.map((f) => f.name);
       const active = FARMS.filter((f) => f.status === 'সক্রিয়');
       const ready = active.filter((f) => (f.floraList || []).some((n) => names.includes(n)));
+      const got = names.filter((n) => ready.some((f) => (f.floraList || []).includes(n)));
       const places = [...new Set(ready.map((f) => f.upazila).filter(Boolean))].join(' ও ');
       cards.push(ready.length
-        ? `<div class="now-card"><div class="k">আপনার খামার</div><b>${bn(ready.length)}টা খামার ${esc(names.join(', '))}-এর জন্য প্রস্তুত</b><div class="s">${esc(places)}</div></div>`
-        : `<div class="now-card"><div class="k">আপনার খামার</div><b>${bn(active.length)}টা সক্রিয় খামার</b><div class="s">${blooming.length ? 'এই মাসের ফুলের কাছে কোনো খামার নেই — বাক্স সরানোর কথা ভাবুন' : 'এই মাসে ফুল নেই'}</div></div>`);
+        ? `<div class="now-card"><div class="k">আপনার খামার</div><b>${bn(ready.length)}টা খামারে আগে ${esc(got.join(', '))}-এর মধু সংগ্রহ হয়েছে</b><div class="s">${esc(places)}</div></div>`
+        : `<div class="now-card"><div class="k">আপনার খামার</div><b>${bn(active.length)}টা সক্রিয় খামার</b><div class="s">${blooming.length ? 'এই মাসের ফুলের মধু আগে কোনো খামারে সংগ্রহ হয়নি — বাক্স সরানোর কথা ভাবুন' : 'এই মাসে ফুল নেই'}</div></div>`);
     }
     document.getElementById('nowCards').innerHTML = cards.join('');
 

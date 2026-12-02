@@ -18,6 +18,14 @@
   .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; }
   .flow span.box { padding: 6px 12px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); }
   .side-col { display: flex; flex-direction: column; gap: 20px; align-self: flex-start; min-width: 0; }
+  /* কৃষকের পাতা: শুধু স্প্রে-র ফর্ম আর নিজের পাঠানো খবর */
+  body.cropper-mode .not-cropper { display: none !important; }
+  body.cropper-mode .side-col { max-width: 760px; }
+  /* অ্যাডমিনের নিজের সতর্কতা আসে না (খামারিরা পান), তাই তালিকাটা লুকানো */
+  body.admin-mode .not-admin { display: none !important; }
+  /* তালিকা না থাকায় জায়গা খালি — ফর্ম আর রোগের কার্ড পাশাপাশি */
+  body.admin-mode .side-col { flex-direction: row; flex-wrap: wrap; }
+  body.admin-mode .side-col > .card { flex: 1 1 380px; min-width: 0; align-self: flex-start; }
 </style>
 </head>
 <body>
@@ -30,11 +38,11 @@
         <h1>সতর্কতা</h1>
         <div class="sub">কীটনাশক স্প্রে আর এলাকার রোগের খবর — নিজে থেকে তৈরি হয়</div>
       </div>
-      <button class="btn" type="button" id="markAll">সব পড়া হয়েছে</button>
+      <button class="btn not-cropper not-admin" type="button" id="markAll">সব পড়া হয়েছে</button>
     </header>
 
     <div class="row">
-      <section class="card grow-3">
+      <section class="card grow-3 not-cropper not-admin">
         <div class="tabs" id="tabs" role="group" aria-label="সতর্কতার ধরন">
           <button type="button" aria-pressed="true" data-kind="">সব</button>
           <button type="button" aria-pressed="false" data-kind="spray">কীটনাশক স্প্রে</button>
@@ -85,7 +93,7 @@
           </div>
         </section>
 
-        <section class="card">
+        <section class="card not-cropper">
           <h2>এলাকায় রোগ — গত ৩০ দিন</h2>
           <div class="sub" style="margin-top:-6px">খামারিদের পরিদর্শন থেকে, উপজেলা অনুযায়ী</div>
           <div id="outbreaks"></div>
@@ -106,8 +114,30 @@
   let me = null;
   const DOT = { spray: 'red', disease: 'honey' };
 
+  // কৃষকের জন্য পাতাটা ছোট: সতর্কতার তালিকা আর এলাকার রোগ লুকানো।
+  // আগে সংরক্ষিত session দেখে সাথে সাথে বসানো, যাতে লোড হওয়ার সময়
+  // বাড়তি অংশ এক ঝলক দেখা না যায়; লগ ইন যাচাইয়ের পর আবার ঠিক করা হয়।
+  // অ্যাডমিনের পাতাও ছোট: নিজের সতর্কতার তালিকা নেই, বাকি সব আছে।
+  const HEAD = {
+    cropper: ['কীটনাশক স্প্রে', 'আপনার খবর ওই উপজেলার সব মৌমাছি খামারির কাছে নিজে থেকে পৌঁছে যায়'],
+    admin: ['সতর্কতা ও স্প্রে', 'কৃষকদের পাঠানো স্প্রে-র খবর আর এলাকার রোগ'],
+    farmer: ['সতর্কতা', 'কীটনাশক স্প্রে আর এলাকার রোগের খবর — নিজে থেকে তৈরি হয়']
+  };
+  function modeOf(u) {
+    if (MK.isAdmin(u)) return 'admin';
+    return MK.isCropper(u) ? 'cropper' : 'farmer';
+  }
+  function setMode(mode) {
+    document.body.classList.toggle('cropper-mode', mode === 'cropper');
+    document.body.classList.toggle('admin-mode', mode === 'admin');
+    document.querySelector('.page-head h1').textContent = HEAD[mode][0];
+    document.querySelector('.page-head .sub').textContent = HEAD[mode][1];
+  }
+  setMode(modeOf(Session.get()));
+
   MK.start(['outbreaks'], async (user) => {
     me = user;
+    setMode(modeOf(me));
     // খামারি নিজের উপজেলার নোটিশ পান, কৃষক নিজের পাঠানোগুলো (backend ঠিক করে)
     sprays = await API.get('spray-alerts/');
     setupSprayForm();
@@ -255,15 +285,19 @@
   function renderSprays() {
     const el = document.getElementById('sprayList');
     if (!sprays.length) {
-      el.innerHTML = `<div class="empty">${canSpray() ? 'আপনি এখনো কোনো খবর পাঠাননি' : 'আপনার উপজেলায় স্প্রে-র কোনো খবর নেই'}</div>`;
+      const empty = MK.isAdmin(me) ? 'এখনো কোনো কৃষক স্প্রে-র খবর পাঠাননি'
+        : (canSpray() ? 'আপনি এখনো কোনো খবর পাঠাননি' : 'আপনার উপজেলায় স্প্রে-র কোনো খবর নেই');
+      el.innerHTML = `<div class="empty">${empty}</div>`;
       return;
     }
-    el.innerHTML = (canSpray() ? '<b style="font-size:14px">আপনার পাঠানো খবর</b>' : '') + sprays.slice(0, 8).map((s) => `
+    // কৃষক নিজের পাঠানো খবর দেখেন, অ্যাডমিন সবারটা (backend ঠিক করে)
+    const head = MK.isCropper(me) ? 'আপনার পাঠানো খবর' : (MK.isAdmin(me) ? 'সব কৃষকের পাঠানো খবর' : '');
+    el.innerHTML = (head ? `<b style="font-size:14px">${head}</b>` : '') + sprays.slice(0, 8).map((s) => `
       <div class="alert-item">
         <span class="dot red"></span>
         <div class="body">
           <b>${escapeHtml(s.crop_name || '')} খেতে ${escapeHtml(s.chemical || 'কীটনাশক')}</b>
-          <span>${MK.date(s.spray_date)}${s.spray_time ? ', ' + escapeHtml(toBnDigits(s.spray_time)) : ''} · ${escapeHtml(s.upazila_name || '')}, ${escapeHtml(s.district_name || '')}${canSpray() ? '' : ' · কৃষক: ' + escapeHtml(s.cropper_name || '')}${s.notes ? ' · ' + escapeHtml(s.notes) : ''}</span>
+          <span>${MK.date(s.spray_date)}${s.spray_time ? ', ' + escapeHtml(toBnDigits(s.spray_time)) : ''} · ${escapeHtml(s.upazila_name || '')}, ${escapeHtml(s.district_name || '')}${MK.isCropper(me) ? '' : ' · কৃষক: ' + escapeHtml(s.cropper_name || '')}${s.notes ? ' · ' + escapeHtml(s.notes) : ''}</span>
         </div>
       </div>`).join('');
   }

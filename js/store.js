@@ -129,6 +129,7 @@ const MK = {
   },
 
   map: {
+    // flora = এই খামারে যে যে ফুলের মধু সংগ্রহ হয়েছে (মধু সংগ্রহ থেকে; শুধু পড়া যায়)
     farm: (r) => ({
       id: r.id, name: r.name, upazila: r.upazila_name || '', district: r.district || '',
       flora: (r.flora || []).join(', ') || '—', floraList: r.flora || [],
@@ -207,7 +208,18 @@ const MK = {
     Session.set(me);
     MK.me = me;
     if (options.admin && !MK.isAdmin(me)) {
-      location.replace('dashboard.html');
+      location.replace(MK.home(me));
+      return;
+    }
+    // কৃষক শুধু স্প্রে-র পাতা আর নিজের প্রোফাইল খুলতে পারেন।
+    // অন্য পাতার ঠিকানা সরাসরি লিখলেও স্প্রে-র পাতায় ফেরত যান।
+    if (MK.isCropper(me) && !MK.cropperMayOpen()) {
+      location.replace(MK.home(me));
+      return;
+    }
+    // অ্যাডমিনের নিজের খামার নেই — খামারির নিজের পাতা খুললে কেন্দ্রীয় ড্যাশবোর্ডে
+    if (MK.isAdmin(me) && !MK.adminMayOpen()) {
+      location.replace(MK.home(me));
       return;
     }
     try {
@@ -228,6 +240,34 @@ const MK = {
 
   isAdmin(u) {
     return !!u && (u.role === 'admin' || u.is_staff || u.is_superuser);
+  },
+
+  isCropper(u) {
+    return !!u && u.role === 'cropper' && !MK.isAdmin(u);
+  },
+
+  // লগ ইনের পর কার কোন পাতা
+  home(u) {
+    if (MK.isAdmin(u)) return 'admin.html';
+    return MK.isCropper(u) ? 'alerts.html#spray' : 'dashboard.html';
+  },
+
+  // কৃষক এই পাতায় থাকতে পারেন কিনা: স্প্রে-র পাতা, আর নিজের প্রোফাইল
+  // (অন্য খামারির প্রোফাইল ?farmer= দিয়ে খোলে — সেটা নয়)
+  cropperMayOpen() {
+    const page = MK.page();
+    if (page === 'alerts.html') return true;
+    return page === 'profile.html' && !new URLSearchParams(location.search).has('farmer');
+  },
+
+  // অ্যাডমিন যে পাতাগুলো খোলেন — সবার তথ্য দেখার পাতা, আর খামারির প্রোফাইল
+  adminMayOpen() {
+    return ['admin.html', 'map.html', 'directory.html', 'diseases.html',
+            'alerts.html', 'profile.html'].includes(MK.page());
+  },
+
+  page() {
+    return location.pathname.split('/').pop() || 'index.html';
   },
 
   // ভুল হলে পাতার উপরে একটা বার্তা

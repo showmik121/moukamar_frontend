@@ -107,9 +107,6 @@
         <select name="upazila" id="farmUpazila"></select>
       </label>
     </div>
-    <label class="field">প্রধান ফুল
-      <select name="flora" id="farmFlora"></select>
-    </label>
     <div class="row" style="gap:12px">
       <label class="field grow-1" style="flex-basis:150px">ধরন
         <select name="farm_type"><option>স্থায়ী</option><option>ভ্রাম্যমাণ</option></select>
@@ -145,10 +142,9 @@
   const stateClass = (s) => (s === 'সবল' ? 'green' : s === 'দুর্বল' ? 'honey' : 'red');
   const hiveUrl = (code) => 'hive.html?code=' + encodeURIComponent(code);
 
-  MK.start(['farms', 'hives', 'flora'], () => {
+  MK.start(['farms', 'hives'], () => {
     if (currentFarm && !FARMS.some((f) => f.id === currentFarm)) currentFarm = 0;
     fillFarmSelect();
-    fillFloraSelect();
     renderTabs();
     render();
 
@@ -165,11 +161,6 @@
       : '<option value="" disabled selected>আগে একটা খামার যোগ করুন</option>';
   }
 
-  function fillFloraSelect() {
-    document.getElementById('farmFlora').innerHTML = '<option value="">— পরে বাছবেন —</option>' +
-      FLORA.filter((f) => !f.dearth).map((f) => `<option>${esc(f.name)}</option>`).join('');
-  }
-
   function renderTabs() {
     const items = [{ id: 0, name: 'সব খামার' }].concat(FARMS);
     document.getElementById('tabs').innerHTML = items.map((f) =>
@@ -184,7 +175,7 @@
     const farm = FARMS.find((f) => f.id === currentFarm);
     document.getElementById('tableTitle').textContent = farm ? farm.name + '-এর বাক্স' : 'সব বাক্স';
     document.getElementById('summary').textContent = farm
-      ? [[farm.upazila, farm.district].filter(Boolean).join(', '), farm.flora !== '—' ? farm.flora : '',
+      ? [[farm.upazila, farm.district].filter(Boolean).join(', '), farm.flora !== '—' ? 'মধুর ফুল: ' + farm.flora : '',
          farm.type, farm.status, farm.established ? MK.date(farm.established) + ' থেকে' : ''].filter(Boolean).join(' · ')
       : (FARMS.length ? `${bn(FARMS.length)}টা খামার · মোট ${bn(all.length)}টা বাক্স` : 'এখনো কোনো খামার নেই — "নতুন খামার" দিয়ে শুরু করুন');
 
@@ -326,6 +317,7 @@
   });
 
   // ---- নতুন খামার — POST /api/farms/ ----
+  // খামারের ফুল এখানে বাছা হয় না — মধু সংগ্রহের রেকর্ড থেকে backend নিজেই বের করে
   const farmDlg = document.getElementById('farmDialog');
   const fd = document.getElementById('farmDistrict');
   const fu = document.getElementById('farmUpazila');
@@ -358,8 +350,7 @@
     try {
       const farm = await API.post('farms/', {
         name, district_name: f.district, upazila: f.upazila, farm_type: f.farm_type,
-        status: f.status, flora_names: f.flora ? [f.flora] : [],
-        established_on: f.since || null,
+        status: f.status, established_on: f.since || null,
         lat: lat.toFixed(6), lng: lng.toFixed(6)
       });
       farmDlg.close();
